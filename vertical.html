@@ -89,7 +89,7 @@ function draw(t){
   if(sm>0){
     ctx.save();ctx.globalAlpha=sm;ctx.fillStyle=C.rust;
     ctx.font='600 40px "Lora",Georgia,serif';
-    spaced('WELCOME TO',W/2,H*.40,lerp(34,20,clamp((t-.24)/.72)));
+    spaced('WELCOME TO',W/2,H*.335,lerp(34,20,clamp((t-.24)/.72)));
     ctx.restore();
   }
   // Vlogmas letters
@@ -99,7 +99,7 @@ function draw(t){
   let total=ws.reduce((a,b)=>a+b,0);
   if(total>W*.92){fs=Math.floor(fs*W*.92/total);ctx.font=`${fs}px "Pinyon Script","Snell Roundhand",cursive`;
     for(let i=0;i<ws.length;i++)ws[i]=ctx.measureText(word[i]).width;total=ws.reduce((a,b)=>a+b,0)}
-  let x=(W-total)/2;const baseY=H*.51;
+  let x=(W-total)/2;const baseY=H*.50;
   [...word].forEach((ch,i)=>{
     const st=letterState(clamp(t-i*.13,0,DUR+1));
     if(st.o>0){
@@ -115,8 +115,8 @@ function draw(t){
     ctx.save();ctx.globalAlpha=tg;ctx.fillStyle=C.rust;ctx.textAlign='center';
     ctx.font='80px "Pinyon Script",cursive';
     const dy=(1-tg)*20;
-    ctx.fillText('cozy, chaos &',W/2,H*.60+dy);
-    ctx.fillText('Christmas magic',W/2,H*.60+100+dy);
+    ctx.fillText('cozy, chaos &',W/2,H*.63+dy);
+    ctx.fillText('Christmas magic',W/2,H*.63+100+dy);
     ctx.restore();
   }
 }
