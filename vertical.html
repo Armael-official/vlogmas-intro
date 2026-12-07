@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vlogmas Intro – Save Video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f9f5f2;--sand:#f1d9b5;--caramel:#d9a27a;--terra:#b8683f;--rust:#8c4a38;--ink:#231815}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--cream);font-family:'Lora',Georgia,serif;color:var(--ink)}
+body{display:flex;flex-direction:column;align-items:center;padding:16px;gap:14px}
+h1{font-size:18px;margin:4px 0 0;letter-spacing:.08em;color:var(--rust)}
+#wrap{width:min(92vw,calc((100vh - 190px)*9/16),420px);aspect-ratio:9/16;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(140,74,56,.25);background:#fff}
+canvas,video{display:block;width:100%;height:100%}
+button{font-family:inherit;font-weight:700;font-size:17px;border:0;border-radius:999px;padding:14px 26px;background:var(--terra);color:#fff;box-shadow:0 4px 14px rgba(140,74,56,.35);cursor:pointer}
+button.alt{background:var(--ink)}
+button:disabled{opacity:.6}
+#msg{font-size:14px;color:var(--rust);text-align:center;min-height:20px;max-width:90vw}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+</style></head><body>
+<h1>VLOGMAS INTRO · 9:16</h1>
+<div id="wrap"><canvas id="c" width="1080" height="1920"></canvas><video id="v" playsinline controls loop style="display:none"></video></div>
+<div class="row">
+  <button id="rec">Make my video</button>
+  <button id="save" class="alt" style="display:none">Save to phone</button>
+</div>
+<div id="msg">Tap “Make my video”. It takes about 8 seconds.</div>
+<script>
+const W=1080,H=1920,DUR=8;
+const C={cream:'#f9f5f2',sand:'#f1d9b5',caramel:'#d9a27a',terra:'#b8683f',rust:'#8c4a38',ink:'#231815'};
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>1-Math.pow(1-t,3);
+// seeded random so the snow is identical every run
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const cols=['rgba(184,104,63,.55)','rgba(217,162,122,.7)','rgba(140,74,56,.45)','rgba(241,217,181,.95)'];
+const flakes=Array.from({length:120},()=>({x:rnd()*W,y:rnd()*H,r:2+rnd()*6,v:70+rnd()*180,d:rnd()*6,c:cols[Math.floor(rnd()*4)]}));
+
+function blob(cx,cy,rx,ry,stops,a){
+  if(a<=0)return;
+  ctx.save();ctx.globalAlpha=a;ctx.translate(cx,cy);ctx.scale(1,ry/rx);
+  const g=ctx.createRadialGradient(0,0,0,0,0,rx);
+  stops.forEach(s=>g.addColorStop(s[0],s[1]));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,rx,0,7);ctx.fill();ctx.restore();
+}
+function spaced(text,x,y,sp){ // centered text with letter spacing
+  const ws=[...text].map(ch=>ctx.measureText(ch).width);
+  const total=ws.reduce((a,b)=>a+b,0)+sp*(text.length-1);
+  let cx=x-total/2;ctx.textAlign='left';
+  [...text].forEach((ch,i)=>{ctx.fillText(ch,cx,y);cx+=ws[i]+sp});
+}
+// letter animation: same keyframes as the web version (8s loop)
+function letterState(t){
+  const k=t/DUR*100;let o,ty,s,r;
+  if(k<=6){o=0;ty=70;s=.6;r=-6}
+  else if(k<=18){const p=ease((k-6)/12);o=p;ty=lerp(70,-8,p);s=lerp(.6,1.05,p);r=lerp(-6,1,p)}
+  else if(k<=22){const p=(k-18)/4;o=1;ty=lerp(-8,0,p);s=lerp(1.05,1,p);r=lerp(1,0,p)}
+  else if(k<=86){o=1;ty=0;s=1;r=0}
+  else if(k<=96){const p=(k-86)/10;o=1-p;ty=lerp(0,-34,p);s=lerp(1,.95,p);r=0}
+  else{o=0;ty=-34;s=.95;r=0}
+  return {o,ty,s,r};
+}
+function fade(t,a,b,c,d){ // fade in a..b, hold, fade out c..d (seconds)
+  if(t<a||t>d)return 0;if(t<b)return (t-a)/(b-a);if(t<=c)return 1;return 1-(t-c)/(d-c);
+}
+function draw(t){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=C.cream;ctx.fillRect(0,0,W,H);
+  // watercolor splash
+  const bp=(d)=>{const u=t-d;if(u<0)return{a:0,s:.4};
+    if(u<1.6){const p=ease(u/1.6);return{a:.9*p,s:lerp(.4,1,p)}}
+    if(t<6.9)return{a:.9,s:1};
+    const p=clamp((t-6.9)/(DUR-6.9));return{a:.9*(1-p),s:lerp(1,1.08,p)}};
+  let b=bp(0);
+  blob(W*.42,H*.46,520*b.s,430*b.s,[[0,C.terra],[.6,C.caramel],[1,'rgba(217,162,122,0)']],b.a);
+  b=bp(.25);
+  blob(W*.62,H*.42,560*b.s,420*b.s,[[0,C.sand],[.55,C.caramel],[1,'rgba(217,162,122,0)']],b.a);
+  b=bp(.5);
+  blob(W*.38,H*.52,330*b.s,260*b.s,[[0,C.rust],[.55,C.terra],[1,'rgba(184,104,63,0)']],b.a);
+  // speckles
+  flakes.forEach(f=>{
+    const y=(f.y+f.v*t)%(H+20)-10,x=f.x+Math.sin(t*1.1+f.d)*24;
+    ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(x,y,f.r,0,7);ctx.fill();
+  });
+  ctx.textBaseline='alphabetic';
+  // WELCOME TO
+  const sm=fade(t,.24,.96,6.88,7.68);
+  if(sm>0){
+    ctx.save();ctx.globalAlpha=sm;ctx.fillStyle=C.rust;
+    ctx.font='600 40px "Lora",Georgia,serif';
+    spaced('WELCOME TO',W/2,H*.40,lerp(34,20,clamp((t-.24)/.72)));
+    ctx.restore();
+  }
+  // Vlogmas letters
+  const word='Vlogmas';let fs=330;
+  ctx.font=`${fs}px "Pinyon Script","Snell Roundhand",cursive`;
+  const ws=[...word].map(ch=>ctx.measureText(ch).width);
+  let total=ws.reduce((a,b)=>a+b,0);
+  if(total>W*.92){fs=Math.floor(fs*W*.92/total);ctx.font=`${fs}px "Pinyon Script","Snell Roundhand",cursive`;
+    for(let i=0;i<ws.length;i++)ws[i]=ctx.measureText(word[i]).width;total=ws.reduce((a,b)=>a+b,0)}
+  let x=(W-total)/2;const baseY=H*.51;
+  [...word].forEach((ch,i)=>{
+    const st=letterState(clamp(t-i*.13,0,DUR+1));
+    if(st.o>0){
+      ctx.save();ctx.globalAlpha=st.o;ctx.translate(x+ws[i]/2,baseY-fs*.25);
+      ctx.translate(0,st.ty);ctx.rotate(st.r*Math.PI/180);ctx.scale(st.s,st.s);
+      ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.fillText(ch,0,fs*.25);ctx.restore();
+    }
+    x+=ws[i];
+  });
+  // tagline (two lines)
+  const tg=fade(t,3.3,4.9,6.88,7.68);
+  if(tg>0){
+    ctx.save();ctx.globalAlpha=tg;ctx.fillStyle=C.rust;ctx.textAlign='center';
+    ctx.font='80px "Pinyon Script",cursive';
+    const dy=(1-tg)*20;
+    ctx.fillText('cozy, chaos &',W/2,H*.60+dy);
+    ctx.fillText('Christmas magic',W/2,H*.60+100+dy);
+    ctx.restore();
+  }
+}
+// ---- UI ----
+const recBtn=document.getElementById('rec'),saveBtn=document.getElementById('save'),msg=document.getElementById('msg'),vid=document.getElementById('v');
+let loopId=0,loopStart=0,recording=false,blob=null,fileName='vlogmas-intro.mp4';
+function preview(){loopStart=performance.now();
+  const f=()=>{if(recording)return;draw(((performance.now()-loopStart)/1000)%DUR);loopId=requestAnimationFrame(f)};f()}
+async function loadFonts(){
+  try{await Promise.all([document.fonts.load('100px "Pinyon Script"'),document.fonts.load('600 40px "Lora"')])}catch(e){}
+}
+function pickType(){
+  const opts=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  return opts.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+}
+recBtn.onclick=async()=>{
+  if(!window.MediaRecorder||!cv.captureStream){msg.textContent='This browser can’t record video. Try Chrome (Android) or Safari (iPhone, iOS 14.3+).';return}
+  recording=true;cancelAnimationFrame(loopId);recBtn.disabled=true;saveBtn.style.display='none';
+  vid.style.display='none';cv.style.display='block';
+  const mime=pickType();
+  const stream=cv.captureStream(30);
+  const mr=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:{videoBitsPerSecond:8000000});
+  const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const done=new Promise(r=>mr.onstop=r);
+  mr.start(250);
+  const t0=performance.now();
+  await new Promise(res=>{const f=()=>{const t=(performance.now()-t0)/1000;
+    if(t>=DUR){draw(DUR-.001);res();return}draw(t);msg.textContent='Recording… '+Math.ceil(DUR-t)+'s';requestAnimationFrame(f)};f()});
+  mr.stop();await done;
+  const type=(mr.mimeType||mime||'video/webm').split(';')[0];
+  blob=new Blob(chunks,{type});
+  fileName='vlogmas-intro.'+(type.includes('mp4')?'mp4':'webm');
+  vid.src=URL.createObjectURL(blob);vid.style.display='block';cv.style.display='none';vid.play().catch(()=>{});
+  msg.textContent='Your video is ready! Tap “Save to phone”.';
+  saveBtn.style.display='inline-block';recBtn.textContent='Make it again';recBtn.disabled=false;recording=false;
+};
+saveBtn.onclick=async()=>{
+  if(!blob)return;
+  const file=new File([blob],fileName,{type:blob.type});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Vlogmas intro'});msg.textContent='Choose “Save Video” in the share menu to put it in your camera roll.';return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;document.body.appendChild(a);a.click();a.remove();
+  msg.textContent='Saved to your Downloads. Open it from your Files or Gallery app.';
+};
+(async()=>{
+  await loadFonts();
+  const q=new URLSearchParams(location.search).get('t');
+  if(q!==null){draw(parseFloat(q));return}
+  preview();
+})();
+</script></body></html>
