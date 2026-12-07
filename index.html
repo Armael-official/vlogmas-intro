@@ -1,49 +1,50 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Vlogmas Intro</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vlogmas Intro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Lora:wght@600;700&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#0b1f17;font-family:Georgia,'Times New Roman',serif}
-#stage{position:relative;width:100vw;height:100vh;background:radial-gradient(ellipse at 50% 40%,#8c1d2c 0%,#4a0f1a 45%,#0b1f17 100%);overflow:hidden}
+:root{--cream:#f9f5f2;--sand:#f1d9b5;--caramel:#d9a27a;--terra:#b8683f;--rust:#8c4a38;--ink:#231815}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--cream)}
+#stage{position:relative;width:100vw;height:100vh;background:var(--cream);overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(38px);opacity:0;animation:blob 8s infinite}
+.b1{width:46vw;height:30vw;left:14vw;top:26vh;background:radial-gradient(circle,var(--terra),var(--caramel) 60%,transparent 72%)}
+.b2{width:52vw;height:30vw;left:34vw;top:22vh;background:radial-gradient(circle,var(--sand),var(--caramel) 55%,transparent 72%);animation-delay:.25s}
+.b3{width:26vw;height:18vw;left:30vw;top:34vh;background:radial-gradient(circle,var(--rust),var(--terra) 55%,transparent 72%);animation-delay:.5s}
+@keyframes blob{0%{opacity:0;transform:scale(.4)}20%,86%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
 canvas{position:absolute;inset:0}
-.lights{position:absolute;top:-10px;left:0;width:100%;height:90px;display:flex;justify-content:space-around;animation:drop 8s infinite}
-.lights i{display:block;width:22px;height:30px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin-top:calc(14px + (var(--n) % 3)*10px);animation:twinkle 1s infinite alternate}
-.lights:before{content:"";position:absolute;top:8px;left:0;right:0;height:3px;background:#1d3a2c}
-@keyframes twinkle{from{opacity:.35;box-shadow:0 0 4px currentColor}to{opacity:1;box-shadow:0 0 22px 8px currentColor}}
-@keyframes drop{0%{transform:translateY(-120px)}8%,92%{transform:translateY(0)}100%{transform:translateY(-120px)}}
-.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
-.small{font-size:2.4vw;letter-spacing:.6em;color:#ffd98a;text-transform:uppercase;opacity:0;animation:fadeSmall 8s infinite}
-.title{display:flex;font-size:13vw;font-weight:bold;letter-spacing:.04em;margin:.1em 0;text-shadow:0 0 30px rgba(255,200,120,.6),0 6px 0 #5a0b18}
-.title span{display:inline-block;opacity:0;transform:translateY(80px) scale(.3) rotate(-12deg);animation:pop 8s infinite;animation-delay:calc(var(--i)*.12s)}
-.sub{font-size:3vw;font-style:italic;color:#bff0cf;opacity:0;animation:fadeSub 8s infinite}
-.count{position:absolute;bottom:6vh;font-size:2vw;color:#ffd98a;letter-spacing:.3em;opacity:0;animation:fadeSub 8s infinite}
-@keyframes pop{0%,5%{opacity:0;transform:translateY(80px) scale(.3) rotate(-12deg)}
- 14%{opacity:1;transform:translateY(-14px) scale(1.15) rotate(3deg)}
- 18%,85%{opacity:1;transform:none}
- 94%,100%{opacity:0;transform:translateY(-40px) scale(.8)}}
-@keyframes fadeSmall{0%,3%{opacity:0;letter-spacing:1em}12%,85%{opacity:1;letter-spacing:.6em}94%,100%{opacity:0}}
-@keyframes fadeSub{0%,38%{opacity:0;transform:translateY(20px)}48%,85%{opacity:1;transform:none}94%,100%{opacity:0}}
-.flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash 8s infinite;pointer-events:none}
-@keyframes flash{0%,36%{opacity:0}38%{opacity:.35}44%,100%{opacity:0}}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink)}
+.small{font-family:'Lora',Georgia,serif;font-weight:600;font-size:1.6vw;letter-spacing:.5em;text-transform:uppercase;color:var(--rust);opacity:0;animation:fadeSmall 8s infinite}
+.title{font-family:'Pinyon Script','Snell Roundhand','Brush Script MT',cursive;font-size:17vw;line-height:1;margin:.05em 0;color:var(--ink);white-space:nowrap}
+.title span{display:inline-block;opacity:0;transform:translateY(50px) scale(.6) rotate(-6deg);filter:blur(8px);animation:pop 8s infinite;animation-delay:calc(var(--i)*.13s)}
+.by{font-family:'Lora',Georgia,serif;font-weight:700;font-size:2.1vw;letter-spacing:.35em;text-transform:uppercase;color:var(--ink);opacity:0;animation:fadeSub 8s infinite}
+.sub{font-family:'Pinyon Script',cursive;font-size:3.4vw;color:var(--rust);margin-top:1.6vh;opacity:0;animation:fadeSub2 8s infinite}
+.count{position:absolute;bottom:5vh;width:100%;text-align:center;font-family:'Lora',Georgia,serif;font-size:1.3vw;color:var(--rust);letter-spacing:.4em;opacity:0;animation:fadeSub2 8s infinite}
+@keyframes pop{0%,6%{opacity:0;transform:translateY(50px) scale(.6) rotate(-6deg);filter:blur(8px)}
+ 18%{opacity:1;transform:translateY(-6px) scale(1.04) rotate(1deg);filter:blur(0)}
+ 22%,86%{opacity:1;transform:none;filter:blur(0)}
+ 96%,100%{opacity:0;transform:translateY(-24px) scale(.95);filter:blur(6px)}}
+@keyframes fadeSmall{0%,3%{opacity:0;letter-spacing:.9em}12%,86%{opacity:1;letter-spacing:.5em}96%,100%{opacity:0}}
+@keyframes fadeSub{0%,40%{opacity:0;transform:translateY(14px)}50%,86%{opacity:1;transform:none}96%,100%{opacity:0}}
+@keyframes fadeSub2{0%,52%{opacity:0;transform:translateY(14px)}62%,86%{opacity:1;transform:none}96%,100%{opacity:0}}
 </style></head><body>
 <div id="stage">
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <canvas id="snow"></canvas>
-<div class="lights" id="lights"></div>
-<div class="flash"></div>
 <div class="center">
   <div class="small">Welcome to</div>
   <div class="title" id="title"></div>
-  <div class="sub">25 days of cozy, chaos &amp; Christmas magic ✨</div>
+  <div class="by">by Armae Lasala</div>
+  <div class="sub">25 days of cozy, chaos &amp; Christmas magic</div>
 </div>
-<div class="count">DECEMBER 1 → 25 &nbsp;·&nbsp; 2026</div>
+<div class="count">DECEMBER 1 – 25 &nbsp;·&nbsp; 2026</div>
 </div>
 <script>
-const colors=['#ff4d5e','#ffd24d','#4dff9a','#4db8ff','#ff8ad8'];
-const L=document.getElementById('lights');
-for(let i=0;i<22;i++){const e=document.createElement('i');e.style.setProperty('--n',i);e.style.background=colors[i%5];e.style.color=colors[i%5];e.style.animationDelay=(i%5)*.2+'s';L.appendChild(e)}
 const T=document.getElementById('title');
-'VLOGMAS'.split('').forEach((c,i)=>{const s=document.createElement('span');s.textContent=c;s.style.setProperty('--i',i);T.appendChild(s)});
+'Vlogmas'.split('').forEach((c,i)=>{const s=document.createElement('span');s.textContent=c;s.style.setProperty('--i',i);T.appendChild(s)});
 const c=document.getElementById('snow'),x=c.getContext('2d');
 function rs(){c.width=innerWidth;c.height=innerHeight}rs();addEventListener('resize',rs);
-const f=Array.from({length:160},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3.5,v:.6+Math.random()*1.8,d:Math.random()*6}));
-(function a(t){x.clearRect(0,0,c.width,c.height);x.fillStyle='rgba(255,255,255,.85)';
-f.forEach(p=>{p.y+=p.v;p.x+=Math.sin(t/900+p.d)*.6;if(p.y>c.height){p.y=-5;p.x=Math.random()*c.width}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(a)})(0);
+const cols=['rgba(184,104,63,.55)','rgba(217,162,122,.7)','rgba(140,74,56,.45)','rgba(241,217,181,.9)'];
+const f=Array.from({length:110},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3.2,v:.4+Math.random()*1.3,d:Math.random()*6,c:cols[Math.floor(Math.random()*4)]}));
+(function a(t){x.clearRect(0,0,c.width,c.height);
+f.forEach(p=>{p.y+=p.v;p.x+=Math.sin(t/1000+p.d)*.5;if(p.y>c.height){p.y=-5;p.x=Math.random()*c.width}x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(a)})(0);
 </script></body></html>
