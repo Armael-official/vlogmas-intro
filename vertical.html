@@ -37,7 +37,7 @@ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/214748364
 const cols=['rgba(184,104,63,.55)','rgba(217,162,122,.7)','rgba(140,74,56,.45)','rgba(241,217,181,.95)'];
 const flakes=Array.from({length:120},()=>({x:rnd()*W,y:rnd()*H,r:2+rnd()*6,v:70+rnd()*180,d:rnd()*6,c:cols[Math.floor(rnd()*4)]}));
 
-function blob(cx,cy,rx,ry,stops,a){
+function splash(cx,cy,rx,ry,stops,a){
   if(a<=0)return;
   ctx.save();ctx.globalAlpha=a;ctx.translate(cx,cy);ctx.scale(1,ry/rx);
   const g=ctx.createRadialGradient(0,0,0,0,0,rx);
@@ -73,11 +73,11 @@ function draw(t){
     if(t<6.9)return{a:.9,s:1};
     const p=clamp((t-6.9)/(DUR-6.9));return{a:.9*(1-p),s:lerp(1,1.08,p)}};
   let b=bp(0);
-  blob(W*.42,H*.46,520*b.s,430*b.s,[[0,C.terra],[.6,C.caramel],[1,'rgba(217,162,122,0)']],b.a);
+  splash(W*.42,H*.46,520*b.s,430*b.s,[[0,C.terra],[.6,C.caramel],[1,'rgba(217,162,122,0)']],b.a);
   b=bp(.25);
-  blob(W*.62,H*.42,560*b.s,420*b.s,[[0,C.sand],[.55,C.caramel],[1,'rgba(217,162,122,0)']],b.a);
+  splash(W*.62,H*.42,560*b.s,420*b.s,[[0,C.sand],[.55,C.caramel],[1,'rgba(217,162,122,0)']],b.a);
   b=bp(.5);
-  blob(W*.38,H*.52,330*b.s,260*b.s,[[0,C.rust],[.55,C.terra],[1,'rgba(184,104,63,0)']],b.a);
+  splash(W*.38,H*.52,330*b.s,260*b.s,[[0,C.rust],[.55,C.terra],[1,'rgba(184,104,63,0)']],b.a);
   // speckles
   flakes.forEach(f=>{
     const y=(f.y+f.v*t)%(H+20)-10,x=f.x+Math.sin(t*1.1+f.d)*24;
